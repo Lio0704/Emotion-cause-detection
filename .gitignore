@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+outputs/*/model.pt
+outputs/tiny-model/
+outputs/smoke_*
+.pytest_cache/

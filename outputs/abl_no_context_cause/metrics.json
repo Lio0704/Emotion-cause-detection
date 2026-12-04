@@ -1,0 +1,76 @@
+{
+  "test": {
+    "cause_P": 0.5342399222923749,
+    "cause_R": 0.622524052065648,
+    "cause_F1": 0.575013068478829,
+    "cause_F1_d0": 0.8318122555410691,
+    "cause_F1_d1": 0.562929061784897,
+    "cause_F1_d2": 0.4121475054229935,
+    "cause_F1_d3+": 0.25287356321839083,
+    "cause_F1_pos_weighted": 0.42056071482534063,
+    "train_minutes": 10.593001735210418
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.5710692271676366,
+      "cause_P": 0.6527777777777778,
+      "cause_R": 0.573170731707317,
+      "cause_F1": 0.6103896103896104,
+      "cause_F1_d0": 0.8683274021352313,
+      "cause_F1_d1": 0.49032258064516127,
+      "cause_F1_d2": 0.46875,
+      "cause_F1_d3+": 0.22413793103448276,
+      "cause_F1_pos_weighted": 0.41517742875634855
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.45703027629955656,
+      "cause_P": 0.5965417867435159,
+      "cause_R": 0.6310975609756098,
+      "cause_F1": 0.6133333333333333,
+      "cause_F1_d0": 0.8825622775800712,
+      "cause_F1_d1": 0.591715976331361,
+      "cause_F1_d2": 0.42105263157894735,
+      "cause_F1_d3+": 0.22818791946308725,
+      "cause_F1_pos_weighted": 0.42419038028319844
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.35647283473262037,
+      "cause_P": 0.61198738170347,
+      "cause_R": 0.5914634146341463,
+      "cause_F1": 0.6015503875968993,
+      "cause_F1_d0": 0.8796992481203008,
+      "cause_F1_d1": 0.5333333333333333,
+      "cause_F1_d2": 0.4,
+      "cause_F1_d3+": 0.2589928057553957,
+      "cause_F1_pos_weighted": 0.418233713780855
+    }
+  ],
+  "config": {
+    "seed": 42,
+    "raw_dir": "data/raw",
+    "out_dir": "outputs",
+    "run_name": "abl_no_context",
+    "model_name": "roberta-base",
+    "dropout": 0.1,
+    "max_length": 256,
+    "emotion_context_window": 3,
+    "pair_context_window": 5,
+    "use_context": false,
+    "use_emotion": true,
+    "emotion_loss_weight": 1.0,
+    "batch_size": 16,
+    "eval_batch_size": 64,
+    "learning_rate": 2e-05,
+    "weight_decay": 0.01,
+    "epochs": 3,
+    "warmup_ratio": 0.1,
+    "grad_clip": 1.0,
+    "fp16": true,
+    "cause_pos_weight": 2.0,
+    "threshold": 0.5,
+    "max_train_examples": null
+  }
+}

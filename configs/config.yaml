@@ -1,0 +1,36 @@
+# Default configuration. Any key can be overridden on the command line, e.g.
+#   python -m src.training --task cause --set use_context=false --set run_name=abl_no_ctx
+
+seed: 42
+raw_dir: data/raw
+out_dir: outputs            # checkpoints, predictions and metrics go here
+run_name: default
+
+# Model
+model_name: roberta-base    # try distilroberta-base for a faster run (ablation 4)
+dropout: 0.1
+max_length: 256
+
+# Input construction
+emotion_context_window: 3   # previous turns given to the emotion classifier
+pair_context_window: 5      # turns of context given to the cause / joint model
+use_context: true           # ablation 1: set false to remove conversational context
+use_emotion: true           # ablation 2 (pipeline only): drop the emotion from the cause input
+
+# Joint model
+emotion_loss_weight: 1.0    # ablation 3: 0.0 removes the emotion supervision
+
+# Optimisation (fits a free Colab T4 GPU)
+batch_size: 16
+eval_batch_size: 64
+learning_rate: 2.0e-5
+weight_decay: 0.01
+epochs: 3
+warmup_ratio: 0.1
+grad_clip: 1.0
+fp16: true                  # mixed precision on GPU, ignored on CPU
+cause_pos_weight: 2.0       # weight of the positive (cause) class in the loss
+threshold: 0.5              # probability threshold for "is a cause"
+
+# Quick debugging: use only N training examples (null = all)
+max_train_examples: null

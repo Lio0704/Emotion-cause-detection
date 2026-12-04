@@ -1,0 +1,56 @@
+{
+  "test": {
+    "emotion_wF1_no_neutral": 0.6302264045598438,
+    "emotion_macroF1": 0.5304511354210165,
+    "emotion_acc": 0.6964656964656964,
+    "train_minutes": 4.051372909545899
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.9919969281490318,
+      "emotion_wF1_no_neutral": 0.5721618421052632,
+      "emotion_macroF1": 0.36146357272491575,
+      "emotion_acc": 0.7038539553752535
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.5944733089870877,
+      "emotion_wF1_no_neutral": 0.560048429067481,
+      "emotion_macroF1": 0.3504964661427408,
+      "emotion_acc": 0.6957403651115619
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.4053536848715174,
+      "emotion_wF1_no_neutral": 0.6662128000461567,
+      "emotion_macroF1": 0.5980736699608584,
+      "emotion_acc": 0.7302231237322515
+    }
+  ],
+  "config": {
+    "seed": 42,
+    "raw_dir": "data/raw",
+    "out_dir": "outputs",
+    "run_name": "default",
+    "model_name": "roberta-base",
+    "dropout": 0.1,
+    "max_length": 256,
+    "emotion_context_window": 3,
+    "pair_context_window": 5,
+    "use_context": true,
+    "use_emotion": true,
+    "emotion_loss_weight": 1.0,
+    "batch_size": 16,
+    "eval_batch_size": 64,
+    "learning_rate": 2e-05,
+    "weight_decay": 0.01,
+    "epochs": 3,
+    "warmup_ratio": 0.1,
+    "grad_clip": 1.0,
+    "fp16": true,
+    "cause_pos_weight": 2.0,
+    "threshold": 0.5,
+    "max_train_examples": null
+  }
+}
