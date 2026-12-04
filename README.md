@@ -34,7 +34,7 @@ python -m pytest -q tests                              # 16 tests, < 10 s
 | valid | 47 | 493 | 200 | 1,166 | 328 (28.1%) |
 | test | 225 | 2,405 | 1,099 | 7,097 | 1,767 (24.9%) |
 
-* Emotions are very imbalanced. Neutral makes up 44% of the train set and happiness 43%, while fear has only 45 utterances. For this reason we report weighted F1 without neutral and macro F1, and we use class weighting.
+* Emotions are very imbalanced. Neutral makes up 44% of the train set and happiness 43%, while fear has only 45 utterances. For this reason we report weighted F1 without neutral and macro F1. The TF-IDF baselines use balanced class weights; the RoBERTa emotion classifier is trained without class weighting, and the cause / joint models give the positive (cause) class a loss weight of 2.0.
 * Cause distance in train: 37% of causes are the utterance itself, 31% the previous turn, 13% two turns back, and 19% three or more turns back.
 * **Preprocessing** (`src/preprocessing.py`, run with `python -m src.preprocessing` to write `data/processed/*.jsonl`):
   * Emotion labels are normalised: typos and synonyms such as `happines` and `sad` are mapped to the 7 classes.
@@ -52,7 +52,7 @@ python -m pytest -q tests                              # 16 tests, < 10 s
 
 All transformers use the `<s>` representation, dropout 0.1, and a linear head (`models/advanced.py`).
 
-**Hyper-parameters** (`configs/config.yaml`): roberta-base, lr 2e-5, batch 16, 3 epochs, linear warm-up 10%, max length 256, fp16, positive-class weight 2.0, threshold 0.5. The best epoch is selected on validation. The decision threshold and the learning rate were tuned on validation (see `notebooks/analysis.ipynb`, report §5.3).
+**Hyper-parameters** (`configs/config.yaml`): roberta-base, lr 2e-5, batch 16, 3 epochs, linear warm-up 10%, max length 256, fp16, positive-class weight 2.0, threshold 0.5. The best epoch is selected on validation. The decision threshold was tuned on validation (0.20–0.80, best = 0.50), and the best epoch of each model is selected on validation (see `notebooks/analysis.ipynb`, report §5.4).
 
 ## 5. Training
 
@@ -77,25 +77,28 @@ Any config value can be overridden, e.g. `--set use_context=false --set run_name
 | Cause F1 by distance (0, 1, 2, 3+) and position-weighted F1 | long-distance causes are rare and hard; the weighted score gives them more weight (w = 1..4) |
 | Paired bootstrap (1,000 samples, 95% CI, p-value) | significance of the differences between systems |
 
-**Results on the test set** (baselines measured. Fill in the transformer rows from `outputs/*/metrics.json`):
+**Results on the test set** (`outputs/*/metrics.json`, `outputs/end_to_end.json`):
 
 | system | emotion wF1 (no neutral) | cause F1 | cause F1 d≥3 | pos-weighted F1 | pair F1 |
 |---|---|---|---|---|---|
 | Position baseline (k=1) | 0.543* | 0.636 | 0.000 | 0.219 | 0.355 |
-| TF-IDF + LR | 0.543 | 0.655 | 0.197 | 0.439 | 0.365 |
-| Pipeline (RoBERTa) | | | | | |
-| Joint (RoBERTa) | | | | | |
+| TF-IDF + LR | 0.543 | 0.655 | 0.197 | 0.439 | 0.364 |
+| Pipeline (RoBERTa) | 0.630 | **0.681**† | **0.271** | **0.492** | 0.450 |
+| Joint (RoBERTa) | **0.642** | 0.649 | 0.267 | 0.486 | **0.477** |
 
-\*The position baseline uses the TF-IDF emotion classifier. TF-IDF vs position on cause F1: +0.019, 95% CI [0.008, 0.032], p < 0.001.
+\*The position baseline uses the TF-IDF emotion classifier. †The pipeline cause model receives the gold emotion in this cause-level evaluation; pair F1 is end-to-end with predicted emotions. **Joint vs pipeline pair F1: +0.027, 95% CI [0.012, 0.044], p = 0.002** (dialogue-level paired bootstrap).
 
-**Ablations** (cause F1 on the same gold-emotion test pairs):
+**Ablations** (cause F1 on the same 7,097 gold-emotion test pairs; Δ relative to the full model of the same family, paired bootstrap):
 
-| run | change | cause F1 | Δ vs main |
-|---|---|---|---|
-| abl_no_context | no dialogue context | | |
-| abl_no_emotion | emotion removed from the cause input | | |
-| abl_no_emo_loss | joint model with λ = 0 | | |
-| abl_distil | distilroberta-base | | |
+| run | change | cause F1 | Δ | 95% CI | p |
+|---|---|---|---|---|---|
+| default_cause | full pipeline cause model | 0.681 | – | – | – |
+| abl_no_context | no dialogue context | 0.575 | −0.106 | [−0.125, −0.090] | < 0.001 |
+| abl_no_emotion | emotion removed from the cause input | 0.685 | +0.004 | [−0.007, 0.015] | 0.76 |
+| default_joint | full joint model (λ = 1) | 0.649 | – | – | – |
+| abl_no_emo_loss | joint model with λ = 0 | 0.652 | +0.003 | [−0.013, 0.018] | 0.64 |
+
+Removing context hurts most, almost entirely at distance 1 (0.753 → 0.563). Emotion information, as input or as an auxiliary loss, does not significantly change cause F1. Error analysis (120 manually categorised errors) is in `outputs/error_analysis.csv` and report §6.
 
 ## 7. Demo
 
@@ -163,3 +166,4 @@ See `report.pdf` for the full list. Key papers:
 4. Li, Y. et al. (2017). DailyDialog: A Manually Labelled Multi-turn Dialogue Dataset. *IJCNLP*.
 5. Liu, Y. et al. (2019). RoBERTa: A Robustly Optimized BERT Pretraining Approach. *arXiv:1907.11692*.
 6. Koehn, P. (2004). Statistical Significance Tests for Machine Translation Evaluation. *EMNLP*.
+
