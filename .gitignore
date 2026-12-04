@@ -5,3 +5,4 @@ outputs/*/model.pt
 outputs/tiny-model/
 outputs/smoke_*
 .pytest_cache/
+.DS_Store
